@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carryover</title>
+
+<style>
+body{
+font-family:-apple-system;
+max-width:400px;
+margin:auto;
+padding:20px;
+background:#f5f5f5;
+}
+
+#balance{
+font-size:72px;
+font-weight:bold;
+}
+
+input,textarea,button{
+width:100%;
+font-size:22px;
+padding:14px;
+margin-top:10px;
+border-radius:12px;
+border:1px solid #ccc;
+}
+
+button{
+background:#111;
+color:white;
+border:none;
+}
+
+.small{
+font-size:18px;
+color:#666;
+}
+</style>
+</head>
+
+<body>
+
+<div id="day"></div>
+
+<div id="balance"></div>
+
+<div class="small">calories left</div>
+
+<input id="calories" placeholder="Calories" type="number">
+
+<textarea id="detail" placeholder="Chicken, spaghetti, supper..."></textarea>
+
+<button onclick="logFood()">Log It</button>
+
+<button onclick="nextDay()">Start Next Day</button>
+
+<input id="target" placeholder="Daily Target">
+
+<button onclick="saveTarget()">Save Target</button>
+
+<script>
+
+let data=JSON.parse(localStorage.getItem("carryover"))||{
+day:1,
+target:1500,
+start:1500,
+entries:[]
+};
+
+function used(){
+return data.entries.reduce((a,b)=>a+b.calories,0);
+}
+
+function remaining(){
+return data.start-used();
+}
+
+function save(){
+localStorage.setItem("carryover",JSON.stringify(data));
+render();
+}
+
+function render(){
+document.getElementById("day").innerHTML="Day "+data.day;
+document.getElementById("balance").innerHTML=remaining();
+document.getElementById("target").value=data.target;
+}
+
+function logFood(){
+
+let c=Number(document.getElementById("calories").value);
+
+if(!c)return;
+
+data.entries.push({
+calories:c,
+detail:document.getElementById("detail").value
+});
+
+document.getElementById("calories").value="";
+document.getElementById("detail").value="";
+
+save();
+}
+
+function nextDay(){
+
+let left=remaining();
+
+data.day++;
+
+data.start=data.target+left;
+
+data.entries=[];
+
+save();
+}
+
+function saveTarget(){
+
+let t=Number(document.getElementById("target").value);
+
+if(t>0){
+data.target=t;
+save();
+}
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
